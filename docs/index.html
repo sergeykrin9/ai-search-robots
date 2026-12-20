@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fb">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Проверить robots.txt для ChatGPT, Perplexity, Google и Яндекса · ABG Media</title>
+  <meta name="description" content="Узнайте, каким поисковым роботам файл robots.txt запрещает читать страницу. Проверьте на примере мастерской или вставьте свой файл. Результат с номерами строк можно передать разработчику.">
+  <link rel="canonical" href="https://sergeykrin9.github.io/ai-search-robots/">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css">
+  <script src="robots.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="bar">
+    <div class="brand"><img width="34" height="34" src="mark.svg" alt="">ABG <span>Media</span></div>
+    <nav aria-label="Об инструменте">
+      <a href="#faq">Вопросы</a>
+      <a class="source" href="https://github.com/sergeykrin9/ai-search-robots" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="intro"><h1>Могут ли поисковые роботы читать вашу страницу?</h1><p>Проверьте, есть ли в файле robots.txt запрет для поиска ChatGPT, Perplexity, Google или Яндекса. Если он есть, покажем строку, которую стоит обсудить с разработчиком.</p></div>
+      <svg class="diagram" viewBox="0 0 360 154" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="card" x1="25" y1="10" x2="100" y2="140" gradientUnits="userSpaceOnUse"><stop stop-color="#9880ff"/><stop offset="1" stop-color="#4f32e7"/></linearGradient>
+          <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.1" fill="#9c91d1" fill-opacity=".42"/></pattern>
+          <path id="wire" d="M97 77H153Q173 77 173 57V40Q173 20 193 20H310 M97 77H189Q199 77 208 67L210 65Q218 57 227 57H265 M97 77H189Q199 77 208 87L210 89Q218 97 227 97H265 M97 77H153Q173 77 173 97V114Q173 134 193 134H310"/>
+        </defs>
+        <rect x="5" y="4" width="350" height="146" fill="url(#dots)"/>
+        <use href="#wire" stroke="#c3b9fb" stroke-width="2"/><use class="running" href="#wire" stroke="#654af3" stroke-width="3" stroke-dasharray="6 66" stroke-linecap="round"/>
+        <g transform="translate(33,20) rotate(-7 44 54)">
+          <rect x="6" y="8" width="83" height="110" rx="18" fill="#654AF3" opacity=".16"/>
+          <rect width="85" height="110" rx="17" fill="url(#card)" stroke="white" stroke-width="1.5"/>
+          <path d="M19 25H39 M19 41H65 M19 55H54 M19 69H63" stroke="white" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="23" cy="90" r="5" fill="#bcffb0"/><path d="M36 90H49" stroke="white" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <g stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="309" cy="20" r="17" fill="#d7f6e5" stroke="white"/><path d="m301 20 5 5 10-11" stroke="#127859"/>
+          <circle cx="265" cy="57" r="17" fill="#ffdfd6" stroke="white"/><path d="m259 51 12 12m0-12-12 12" stroke="#bf402a"/>
+          <circle cx="265" cy="97" r="17" fill="#d7f6e5" stroke="white"/><path d="m257 97 5 5 10-11" stroke="#127859"/>
+          <circle cx="309" cy="134" r="17" fill="#d7f6e5" stroke="white"/><path d="m301 134 5 5 10-11" stroke="#127859"/>
+        </g>
+      </svg>
+    </section>
+    <noscript>Для проверки включите JavaScript или используйте консольную версию из репозитория GitHub.</noscript>
+    <div class="controls">
+      <div class="modes" role="group" aria-label="Что проверяем">
+        <button id="example" type="button" aria-pressed="true">Пример с худи</button>
+        <button id="own" type="button" aria-pressed="false">Проверить свой сайт</button>
+      </div>
+      <span class="private"><i aria-hidden="true"></i>Бесплатно, без регистрации. Файл остаётся в браузере.</span>
+    </div>
+    <div class="workspace">
+      <div class="panel input">
+        <section id="sample">
+          <div class="eyebrow">Учебный пример</div>
+          <h2>Какая строка закрыла страницу с худи от поиска ChatGPT?</h2>
+          <p id="explain">В примере мастерская закрыла раздел услуг от поиска ChatGPT. Нажмите кнопку и посмотрите, что изменится в строке 5.</p>
+          <button id="switch" class="primary" type="button">Разрешить поиск в примере</button>
+          <div class="editor">
+            <div class="path">atelier.example/uslugi/hudi/</div>
+            <ol id="code" aria-label="Пример файла robots.txt"></ol>
+          </div>
+        </section>
+        <form id="form" novalidate hidden autocomplete="off">
+          <label for="page"><b class="step">1</b>Адрес нужной страницы</label>
+          <input id="page" type="text" inputmode="url" autocapitalize="off" maxlength="4096" spellcheck="false" placeholder="https://example.ru/uslugi/" aria-describedby="tip">
+          <a id="open" aria-disabled="true" target="_blank" rel="noopener noreferrer">Открыть robots.txt ↗</a>
+          <p id="tip">Скопируйте текст из новой вкладки. Вернитесь сюда и вставьте его ниже. Если вместо файла видите ошибку, не копируйте её.</p>
+          <label for="text"><b class="step">2</b>Вставьте текст или выберите файл</label>
+          <div class="options"><button type="button" class="minor" id="pick">Выбрать файл</button><span id="fileLabel"></span></div>
+          <textarea id="text" wrap="off" rows="6" autocapitalize="off" spellcheck="false" placeholder="User-agent: *&#10;Allow: /"></textarea>
+          <input hidden id="file" type="file" accept=".txt,text/plain">
+          <p class="error" role="alert" id="error" hidden></p>
+          <button class="primary" type="submit">Проверить правила →</button>
+          <button class="plain" type="reset">Очистить адрес и текст</button>
+          <small>Кнопка «Открыть robots.txt» ведёт на ваш сайт. Сама проверка проходит здесь, в браузере.</small>
+        </form>
+      </div>
+      <section id="result" aria-label="Результат" class="panel outcome" tabindex="-1">
+        <div id="pending" hidden>
+          <div class="ghost" aria-hidden="true">?</div>
+          <h2>Кому запрещено читать страницу?</h2><p>Вы увидите, кому из четырёх поисковых роботов правила запрещают читать эту страницу. Рядом будет номер строки для разработчика.</p>
+          <button type="button" id="showSample" class="minor">Разобрать пример</button>
+        </div>
+        <div id="resolved">
+          <div class="eyebrow" id="scope"></div>
+          <h2 id="headline" aria-live="polite" aria-atomic="true"></h2>
+          <div id="rows"></div>
+          <section class="train">
+            <h3>Сбор материалов для обучения моделей OpenAI</h3>
+            <div id="training"></div>
+            <p>GPTBot собирает материалы для обучения моделей OpenAI. Его можно закрыть, оставив поиск ChatGPT открытым.</p>
+          </section>
+          <p class="aside">Проверяем только правила в файле. Даже открытую страницу поисковик может не показать в ответе.</p>
+          <div id="send" hidden>
+            <button class="minor" type="button" id="copy">Скопировать для разработчика</button>
+            <p id="copyNotice" role="status">В сообщении будут имена роботов, результат и номера строк. Адрес страницы и текст файла останутся у вас.</p>
+            <textarea id="manual" hidden readonly rows="7" aria-label="Текст для разработчика"></textarea>
+            <button class="plain" type="button" id="edit">Исправить адрес или текст</button>
+          </div>
+          <button type="button" class="minor" id="try">Проверить свой сайт →</button>
+        </div>
+      </section>
+    </div>
+    <section id="faq">
+      <h2>Вопросы о проверке</h2>
+      <div>
+        <details><summary>Где взять robots.txt?</summary><p>Выберите «Проверить свой сайт», введите адрес страницы и нажмите «Открыть robots.txt». В новой вкладке выделите весь текст, скопируйте его и вернитесь сюда. Если файл уже сохранён, нажмите «Выбрать файл».</p></details>
+        <details><summary>Что делать, если файл не открылся?</summary><p>Не вставляйте страницу ошибки. Узнайте у того, кто ведёт сайт, есть ли файл по этому адресу. По пустому полю мы не делаем вывода о доступе.</p></details>
+        <details><summary>Нужно ли снимать все запреты?</summary><p>Сначала проверьте, для кого предназначена страница. Для каталога и личного кабинета могут быть нужны разные правила. Не используйте robots.txt вместо пароля.</p></details>
+        <details><summary>Что именно проверяется?</summary><p>Проверяем, разрешает ли файл читать эту страницу. Строка Allow разрешает чтение, Disallow запрещает. Сам сайт не загружаем. Проверка не покажет, ответил ли сервер роботу и попала ли страница в поиск.</p><p>Официальные справки
+          <a href="https://developers.openai.com/api/docs/bots" rel="noreferrer">OpenAI</a>,
+          <a href="https://docs.perplexity.ai/docs/resources/perplexity-crawlers" rel="noreferrer">Perplexity</a>,
+          <a href="https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec" rel="noreferrer">Google</a>,
+          <a href="https://yandex.ru/support/webmaster/ru/robot-workings/user-agent" rel="noreferrer">Яндекса</a>.</p></details>
+      </div>
+    </section>
+    <aside class="radar">
+      <div><h2>Упоминают ли нейросети вашу компанию в ответе покупателю?</h2><p>В Радаре ABG Media можно бесплатно посмотреть один ответ нейросети. Там нужно заново указать сайт. Из этой проверки адрес не передаётся.</p></div>
+      <a class="minor" href="https://1000print.ru/scan/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=ai_search_robots&amp;utm_content=demo" rel="noopener noreferrer" target="_blank">Перейти в Радар и указать сайт ↗</a>
+    </aside>
+  </main>
+  <footer><span>ABG Media · MIT</span><a href="https://github.com/sergeykrin9/ai-search-robots" rel="noreferrer">Открыть код на GitHub ↗</a></footer>
+</body>
+</html>

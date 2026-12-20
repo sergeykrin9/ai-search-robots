@@ -1,0 +1,12 @@
+{
+  "name": "ai-search-robots",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline robots.txt checker for ChatGPT search, Perplexity, Google and Yandex",
+  "main": "docs/robots.js",
+  "bin": {"ai-search-robots": "bin/check.cjs"},
+  "scripts": {"test": "node --test", "check": "node bin/check.cjs"},
+  "engines": {"node": ">=22"},
+  "license": "MIT",
+  "repository": "github:sergeykrin9/ai-search-robots"
+}
