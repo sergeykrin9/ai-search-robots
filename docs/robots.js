@@ -76,7 +76,7 @@
       throw new InputError('size', 'Для проверки нужен файл размером до 500 КиБ. Частичный результат не показываем.');
     if (/^\s*</.test(text) || /[\0\ufffd]/.test(text))
       throw new InputError('format', 'Ожидается текст robots.txt в UTF-8. Проверьте, что открылась не страница ошибки.');
-    const groups = [];
+    const groups = [], skipped = [], masks = [];
     let group;
     const lines = text.replace(/^\ufeff/, '').split(/\r\n?|\n/);
     for (let index = 0; index < lines.length; index++) {
@@ -98,19 +98,28 @@
         continue;
       }
       if (['sitemap', 'crawl-delay', 'clean-param', 'host', 'request-rate', 'visit-time'].includes(key)) continue;
-      if (!['allow', 'disallow'].includes(key))
-        throw new InputError('unknown', 'Этот тип записи не поддерживается. Проверьте написание правила.', line);
+      if (!['allow', 'disallow'].includes(key)) {
+        // Extension records are not crawl rules. Keep line numbers, never values.
+        // Do not silently approve a likely misspelling of an access rule.
+        if (!/^[a-z][a-z0-9_-]*$/i.test(key) ||
+            /^(?:disalow|dissallow|disalllow|disalloww|disallw|alow|alloww|useragent)$/.test(key))
+          throw new InputError('syntax', 'Проверьте название правила и двоеточие.', line);
+        skipped.push(line);
+        continue;
+      }
       if (!group) throw new InputError('group', 'Перед этим правилом нужна строка User-agent.', line);
       group.started = true;
       if (!arg) continue;
-      if (!arg.startsWith('/') || /[\x00-\x1f\x7f]|%(?![0-9a-f]{2})/i.test(arg))
-        throw new InputError('path', 'Проверьте путь в правиле. Он должен начинаться с /.', line);
+      if ((!arg.startsWith('/') && !arg.startsWith('*')) || /[\x00-\x1f\x7f]|%(?![0-9a-f]{2})/i.test(arg))
+        throw new InputError('path', 'Проверьте начало пути в правиле. Первый знак должен быть / или *. Например, /prices/.', line);
+      // A leading wildcard is an extension supported by Yandex.
+      if (arg.startsWith('*')) masks.push(line);
       const pattern = normalize(arg);
       group.rules.push({ pattern, value: arg, allow: key === 'allow', line });
     }
     if (!groups.length)
       throw new InputError('group', 'Не найдено ни одной строки User-agent. Проверьте, что скопировали весь файл.');
-    return groups;
+    return { groups, skipped, masks };
   }
 
   function decide(groups, path, robots, [token, name, kind]) {
@@ -142,22 +151,30 @@
 
   function check(text, address) {
     const { path, robots } = page(address);
-    const groups = parse(text);
+    const { groups, skipped, masks } = parse(text);
     const target = normalize(path);
     const results = bots.map(bot => decide(groups, target, robots, bot));
-    return { blocked: results.filter(x => x.kind === 'search' && x.blocked).length, results };
+    return { blocked: results.filter(x => x.kind === 'search' && x.blocked).length, results, skipped, masks };
+  }
+
+  function warnings(out) {
+    const notes = [];
+    const numbers = lines => lines.slice(0, 8).join(', ') + (lines.length > 8 ? '…' : '');
+    if (out.skipped.length) notes.push('При проверке пропустили дополнительные записи (строки {line}). Если вы хотели запретить доступ, покажите их разработчику.'.replace('{line}', numbers(out.skipped)));
+    if (out.masks.length) notes.push('В файле есть правило со знаком * в начале пути вместо / (строка {line}). Яндекс понимает такую запись, но другие поисковые роботы могут обработать её иначе или пропустить. Уточните эту строку у разработчика.'.replace('строка {line}', (out.masks.length > 1 ? 'строки ' : 'строка ') + numbers(out.masks)));
+    return notes;
   }
 
   function report(out) {
     const message = out.blocked
-      ? 'Проверьте, нужно ли закрывать эту страницу от поиска. Если она публичная, проверьте указанные строки и доступ после изменения. Не открывайте закрытые разделы.'
+      ? 'Проверьте, нужно ли закрывать эту страницу от поиска. Если она публичная, проверьте указанные строки и доступ после изменения. Настройки обучения и закрытые разделы не меняйте.'
       : 'В этом тексте нет запрета для проверенных поисковых роботов. Если страница не появляется в поиске, проверьте ответ сервера и настройки индексации.';
-    return ['Проверка robots.txt для одной страницы', ...out.results.map(r =>
-      r.token + (r.kind === 'training' ? ' (обучение)' : '') + ' — ' +
+    return ['Проверка robots.txt для одной страницы', 'Страница: (вставьте ссылку перед отправкой)', ...out.results.map(r =>
+      r.token + (r.kind === 'training' ? ' (обучение)' : '') + ': ' +
       (r.blocked ? 'запрет' : 'нет запрета') + (r.line ? ', строка ' + r.line : '')),
-      message, 'Адрес и содержимое файла исключены. Сам сайт не проверялся.'].join('\n');
+      ...warnings(out), message, 'Адрес и содержимое файла исключены. Сам сайт не проверялся.'].join('\n');
   }
-  const api = { check, page, report, maxBytes, InputError };
+  const api = { check, page, report, warnings, maxBytes, InputError };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.RobotsCheck = api;
 })(globalThis);

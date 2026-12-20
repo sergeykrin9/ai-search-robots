@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 const fs = require('node:fs');
-const { check, InputError, maxBytes } = require('../docs/robots.js');
+const { check, warnings, InputError, maxBytes } = require('../docs/robots.js');
 
 function read(file) {
   const fd = file === '-' ? 0 : fs.openSync(file, 'r');
@@ -30,6 +30,7 @@ try {
   const out = check(read(params[0]), params[1]);
   if (flags.has('--json')) console.log(JSON.stringify(out, null, 2));
   else {
+    for (const note of warnings(out)) console.error(note);
     for (const row of out.results)
       console.log([row.token, row.kind, row.blocked ? 'BLOCK' : 'OPEN', row.line ? '#' + row.line : row.reason, row.rule || ''].join('\t'));
   }

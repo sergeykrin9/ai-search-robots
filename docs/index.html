@@ -24,7 +24,7 @@
   </header>
   <main>
     <section class="hero">
-      <div class="intro"><h1>Могут ли поисковые роботы читать вашу страницу?</h1><p>Проверьте, есть ли в файле robots.txt запрет для поиска ChatGPT, Perplexity, Google или Яндекса. Если он есть, покажем строку, которую стоит обсудить с разработчиком.</p></div>
+      <div class="intro"><h1>Открыта ли ваша страница для поиска ChatGPT, Perplexity, Google и Яндекса?</h1><p>Проверьте, не закрывает ли файл правил сайта (robots.txt) страницу с услугой или ценами от поисковых роботов. Если есть запрет, покажем точную строку для разработчика.</p></div>
       <svg class="diagram" viewBox="0 0 360 154" fill="none" aria-hidden="true">
         <defs>
           <linearGradient id="card" x1="25" y1="10" x2="100" y2="140" gradientUnits="userSpaceOnUse"><stop stop-color="#9880ff"/><stop offset="1" stop-color="#4f32e7"/></linearGradient>
@@ -55,12 +55,20 @@
       </div>
       <span class="private"><i aria-hidden="true"></i>Бесплатно, без регистрации. Файл остаётся в браузере.</span>
     </div>
+    <details class="ask" id="ask">
+      <summary>Как попросить разработчика проверить страницу?</summary>
+      <p>Если вы с телефона и не хотите копировать robots.txt, скопируйте готовый вопрос, добавьте ссылку на свою страницу и отправьте специалисту по сайту.</p>
+      <p id="question">Проверьте, пожалуйста, в файле robots.txt, может ли поисковый робот ChatGPT (OAI-SearchBot) читать нашу страницу по этой ссылке [вставьте ссылку]. Если раздел закрыт по ошибке, давайте откроем только нужную публичную страницу. Запрет на обучение (GPTBot) и закрытые разделы не меняем.</p>
+      <button type="button" class="minor" id="askCopy">Скопировать вопрос разработчику</button>
+      <span role="status" id="askStatus"></span>
+      <textarea id="askManual" readonly hidden rows="7" aria-label="Вопрос разработчику"></textarea>
+    </details>
     <div class="workspace">
       <div class="panel input">
         <section id="sample">
           <div class="eyebrow">Учебный пример</div>
           <h2>Какая строка закрыла страницу с худи от поиска ChatGPT?</h2>
-          <p id="explain">В примере мастерская закрыла раздел услуг от поиска ChatGPT. Нажмите кнопку и посмотрите, что изменится в строке 5.</p>
+          <p id="explain">В примере мастерская закрыла раздел услуг от поиска ChatGPT. Нажмите кнопку и посмотрите, что изменится в строке 5. На вашем сайте ничего не изменится.</p>
           <button id="switch" class="primary" type="button">Разрешить поиск в примере</button>
           <div class="editor">
             <div class="path">atelier.example/uslugi/hudi/</div>
@@ -71,7 +79,7 @@
           <label for="page"><b class="step">1</b>Адрес нужной страницы</label>
           <input id="page" type="text" inputmode="url" autocapitalize="off" maxlength="4096" spellcheck="false" placeholder="https://example.ru/uslugi/" aria-describedby="tip">
           <a id="open" aria-disabled="true" target="_blank" rel="noopener noreferrer">Открыть robots.txt ↗</a>
-          <p id="tip">Скопируйте текст из новой вкладки. Вернитесь сюда и вставьте его ниже. Если вместо файла видите ошибку, не копируйте её.</p>
+          <p id="tip">Если файл уже есть на телефоне, нажмите «Выбрать файл». Иначе скопируйте весь текст из новой вкладки и вставьте ниже. Страницу ошибки не копируйте.</p>
           <label for="text"><b class="step">2</b>Вставьте текст или выберите файл</label>
           <div class="options"><button type="button" class="minor" id="pick">Выбрать файл</button><span id="fileLabel"></span></div>
           <textarea id="text" wrap="off" rows="6" autocapitalize="off" spellcheck="false" placeholder="User-agent: *&#10;Allow: /"></textarea>
@@ -91,11 +99,12 @@
         <div id="resolved">
           <div class="eyebrow" id="scope"></div>
           <h2 id="headline" aria-live="polite" aria-atomic="true"></h2>
+          <p class="aside" hidden id="warnings"></p>
           <div id="rows"></div>
           <section class="train">
-            <h3>Сбор материалов для обучения моделей OpenAI</h3>
+            <h3>Обучение моделей OpenAI (отдельно от поиска)</h3>
             <div id="training"></div>
-            <p>GPTBot собирает материалы для обучения моделей OpenAI. Его можно закрыть, оставив поиск ChatGPT открытым.</p>
+            <p>Робот GPTBot собирает тексты сайта для обучения нейросетей OpenAI. Ему можно запретить доступ в robots.txt, и это не закроет вашу страницу от поиска ChatGPT.</p>
           </section>
           <p class="aside">Проверяем только правила в файле. Даже открытую страницу поисковик может не показать в ответе.</p>
           <div id="send" hidden>
@@ -111,8 +120,8 @@
     <section id="faq">
       <h2>Вопросы о проверке</h2>
       <div>
-        <details><summary>Где взять robots.txt?</summary><p>Выберите «Проверить свой сайт», введите адрес страницы и нажмите «Открыть robots.txt». В новой вкладке выделите весь текст, скопируйте его и вернитесь сюда. Если файл уже сохранён, нажмите «Выбрать файл».</p></details>
-        <details><summary>Что делать, если файл не открылся?</summary><p>Не вставляйте страницу ошибки. Узнайте у того, кто ведёт сайт, есть ли файл по этому адресу. По пустому полю мы не делаем вывода о доступе.</p></details>
+        <details><summary>Где взять robots.txt?</summary><p>Выберите «Проверить свой сайт», введите адрес страницы и нажмите «Открыть robots.txt». В новой вкладке выделите весь текст, скопируйте его, вернитесь сюда и вставьте в поле ниже. Если файл уже сохранён на устройстве, нажмите «Выбрать файл».</p></details>
+        <details><summary>Что делать, если файл не открылся?</summary><p>Не копируйте страницу ошибки. Без файла мы не определим доступ. Спросите разработчика, какие правила сейчас действуют для поисковых роботов.</p></details>
         <details><summary>Нужно ли снимать все запреты?</summary><p>Сначала проверьте, для кого предназначена страница. Для каталога и личного кабинета могут быть нужны разные правила. Не используйте robots.txt вместо пароля.</p></details>
         <details><summary>Что именно проверяется?</summary><p>Проверяем, разрешает ли файл читать эту страницу. Строка Allow разрешает чтение, Disallow запрещает. Сам сайт не загружаем. Проверка не покажет, ответил ли сервер роботу и попала ли страница в поиск.</p><p>Официальные справки
           <a href="https://developers.openai.com/api/docs/bots" rel="noreferrer">OpenAI</a>,
@@ -121,9 +130,9 @@
           <a href="https://yandex.ru/support/webmaster/ru/robot-workings/user-agent" rel="noreferrer">Яндекса</a>.</p></details>
       </div>
     </section>
-    <aside class="radar">
-      <div><h2>Упоминают ли нейросети вашу компанию в ответе покупателю?</h2><p>В Радаре ABG Media можно бесплатно посмотреть один ответ нейросети. Там нужно заново указать сайт. Из этой проверки адрес не передаётся.</p></div>
-      <a class="minor" href="https://1000print.ru/scan/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=ai_search_robots&amp;utm_content=demo" rel="noopener noreferrer" target="_blank">Перейти в Радар и указать сайт ↗</a>
+    <aside class="radar" id="radar">
+      <div><div class="eyebrow" id="done">Проверка robots.txt закончена · отдельный сервис</div><h2 id="radarTitle">Упоминают ли нейросети вашу компанию, когда покупатель ищет вашу услугу?</h2><p>На этом проверка файла robots.txt закончена. Если хотите отдельно посмотреть живой ответ нейросети на вопрос покупателя в вашей нише, откройте Радар ABG Media. Один ответ можно посмотреть бесплатно. Сайт там нужно указать заново. Из этого окна данные не передаются.</p></div>
+      <a class="minor" href="https://1000print.ru/scan/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=ai_search_robots&amp;utm_content=demo" rel="noopener noreferrer" target="_blank">Открыть Радар и указать сайт ↗</a>
     </aside>
   </main>
   <footer><span>ABG Media · MIT</span><a href="https://github.com/sergeykrin9/ai-search-robots" rel="noreferrer">Открыть код на GitHub ↗</a></footer>

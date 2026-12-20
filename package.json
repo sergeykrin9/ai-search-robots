@@ -1,6 +1,6 @@
 {
   "name": "ai-search-robots",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Offline robots.txt checker for ChatGPT search, Perplexity, Google and Yandex",
   "main": "docs/robots.js",

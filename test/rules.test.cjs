@@ -98,3 +98,48 @@ test('Malformed input is distinct from a restriction', () => {
   assert.equal(p.status, 2);
   assert.equal(JSON.parse(p.stderr).error, 'format');
 });
+
+test('Content-Signal and custom records do not obscure a valid rule', () => {
+  const data = 'User-agent: *\nContent-Signal: search=yes, ai-train=no\nContent-Usage: x\nNoindex: /print\nDisallow: /closed';
+  const checked = check(data, '/closed');
+  assert.equal(checked.blocked, 4);
+  assert.equal(checked.results[0].line, 5);
+  assert.deepEqual(checked.skipped, [2, 3, 4]);
+  assert.equal(check(data, '/print').blocked, 0);
+});
+test('Extension between user agents preserves both members of a group', () => {
+  const data = 'User-agent: Googlebot\nOther-Record: x\nUser-agent: Yandex\nDisallow: /x';
+  assert.deepEqual(check(data, '/x').results.map(r => r.line), [null,null,4,4,null]);
+});
+test('Content directives do not grant or refuse GPTBot access', () => {
+  const data = 'User-agent: *\nContent-Signal: search=yes, ai-train=no\nAllow: /';
+  assert.equal(result(data, '/', 4).blocked, false);
+  assert.equal(result(data + '\nUser-agent: GPTBot\nDisallow: /','/',4).blocked, true);
+});
+test('No agent, malformed keys and HTML still fail', () => {
+  for (const data of ['Content-Signal: search=yes', 'User-agent: *\nnot a key: /', '<html>\nUser-agent: *\nAllow: /', 'User-agent: *\nDissallow: /'])
+    assert.throws(() => check(data, '/'), InputError);
+});
+test('Initial wildcard for Yandex matches a query but not a fragment', () => {
+  const data = 'User-agent: Yandex\nDisallow: *?utm_';
+  const out = check(data, '/shop?utm_source=test');
+  assert.equal(out.blocked, 1);
+  assert.equal(out.results[3].line, 2);
+  assert.equal(out.results[0].blocked, false);
+  assert.equal(check(data, '/shop#?utm_source=test').blocked, 0);
+  assert.deepEqual(out.masks, [2]);
+});
+test('Leading wildcard with and without a terminal anchor', () => {
+  assert.ok(blocked('Disallow: *.pdf', '/folder/guide.pdf?view=1'));
+  assert.ok(blocked('Disallow: *.pdf$', '/guide.pdf'));
+  assert.ok(!blocked('Disallow: *.pdf$', '/guide.pdf?view=1'));
+  assert.ok(!blocked('Disallow: *.pdf', '/guide.PDF'));
+});
+test('Specific allow wins over an initial wildcard', () => {
+  assert.equal(blocked('Disallow: *.pdf$\nAllow: /public/guide.pdf$', '/public/guide.pdf'), false);
+});
+test('Report has a placeholder without copying file, unknown fields or URL', () => {
+  const text = report(check('User-agent: *\nOther: secret\nDisallow: *.pdf', 'https://example.org/private.pdf'));
+  assert.match(text, /Страница: \(вставьте ссылку перед отправкой\)/);
+  assert.doesNotMatch(text, /example|private|secret|Other|\.pdf/);
+});

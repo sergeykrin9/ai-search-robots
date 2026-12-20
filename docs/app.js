@@ -2,10 +2,10 @@
 const labels = {
   "before": "Разрешить поиск в примере",
   "after": "Вернуть запрет в примере",
-  "sampleLead": "В примере мастерская закрыла раздел услуг от поиска ChatGPT. Нажмите кнопку и посмотрите, что изменится в строке 5.",
+  "sampleLead": "В примере мастерская закрыла раздел услуг от поиска ChatGPT. Нажмите кнопку и посмотрите, что изменится в строке 5. На вашем сайте ничего не изменится.",
   "afterLead": "Запрет для поиска ChatGPT снят только в примере. Запрет для обучения остался в строке 8.",
-  "block": "Запрет для {count} из 4 поисковых роботов",
-  "free": "Для четырёх поисковых роботов запретов нет",
+  "block": "Запрет для этой страницы у {count} из 4 поисковых роботов",
+  "free": "Для этой страницы запретов нет (проверены 4 поисковых робота)",
   "passed": "Нет запрета",
   "blocked": "Есть запрет",
   "noRule": "Правила для этого робота не запрещают читать страницу.",
@@ -51,6 +51,7 @@ function resetOutput() {
   el('rows').replaceChildren();
   el('training').replaceChildren();
   el('resolved').hidden = true;
+  el('radar').hidden = true;
   el('pending').hidden = false;
   for (const field of ['page','text']) el(field).removeAttribute('aria-invalid');
 }
@@ -58,6 +59,11 @@ function render(out) {
   current = out;
   el('pending').hidden = true;
   el('resolved').hidden = false;
+  el('warnings').textContent = api.warnings(out).join(' ');
+  el('warnings').hidden = !el('warnings').textContent;
+  el('radar').hidden = false;
+  el('done').textContent = own ? 'Проверка robots.txt закончена · отдельный сервис' : 'Результат примера · дополнительный шаг';
+  el('radarTitle').textContent = 'Упоминают ли нейросети вашу компанию, когда покупатель ищет вашу услугу?';
   el('scope').textContent = own ? 'По вашему файлу' : 'Результат примера';
   el('headline').textContent = out.blocked ? labels.block.replace('{count}', out.blocked) : labels.free;
   el('rows').replaceChildren(...out.results.filter(x => x.kind === 'search').map(line));
@@ -169,7 +175,7 @@ el('copy').onclick = async () => {
   const text = api.report(saved);
   try {
     await navigator.clipboard.writeText(text);
-    if (current === saved) el('copyNotice').textContent = 'Скопировано. Адрес страницы можно добавить вручную.';
+    if (current === saved) el('copyNotice').textContent = 'Скопировано. Добавьте ссылку на страницу перед отправкой.';
   } catch {
     if (current !== saved) return;
     el('manual').value = text;
@@ -177,6 +183,21 @@ el('copy').onclick = async () => {
     el('manual').focus();
     el('manual').select();
     el('copyNotice').textContent = 'Текст выделен. Скопируйте его вручную.';
+  }
+};
+el('askCopy').onclick = async () => {
+  const text = el('question').textContent;
+  const fallback = el('askManual');
+  fallback.hidden = true;
+  try {
+    await navigator.clipboard.writeText(text);
+    el('askStatus').textContent = 'Вопрос скопирован. Перед отправкой добавьте ссылку на нужную страницу.';
+  } catch {
+    fallback.value = text;
+    fallback.hidden = false;
+    fallback.focus();
+    fallback.select();
+    el('askStatus').textContent = 'Текст выделен. Скопируйте его вручную.';
   }
 };
 mode(false, false);

@@ -194,3 +194,15 @@ h2 {letter-spacing:-.029em}
 #form .options {margin:0 0 10px}
 #form textarea {margin-bottom:16px}
 #pick {font-size:.89rem;min-height:44px}
+
+.ask {margin:0 0 17px;border:1px solid var(--edge);border-radius:18px;background:var(--paper);padding:0 18px}
+.ask summary {padding:13px 0;color:var(--violet);font-size:.95rem}
+.ask p {max-width:760px;user-select:text}
+.ask[open] {padding-bottom:16px}
+#askStatus:not(:empty) {display:block;margin-top:10px;color:var(--soft);font-size:.92rem}
+#warnings {padding:12px;background:var(--quiet);border-radius:12px}
+@media(max-width:440px){
+  .ask {padding-inline:14px}
+  .ask summary {font-size:.91rem}
+  #askCopy {width:100%}
+}
