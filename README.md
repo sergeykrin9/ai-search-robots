@@ -111,14 +111,18 @@ npm test
   - `get_public_examples` — ссылки на опубликованные разборы и [Индекс видимости в ИИ — РФ 2027](https://1000print.ru/index/);
   - `get_radar_link` — ссылка на экран бесплатной проверки домена в AI-Радаре (запуск всегда подтверждается человеком).
 
-### Готовый JSON-сниппет для регистрации в MCP Registry (`server.json`)
+### Готовый JSON-сниппет для регистрации в MCP Registry (`mcp/server.json`)
 
 ```json
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
-  "name": "ru.1000print/abg-media",
-  "title": "ABG Media — GEO & AI Visibility",
-  "description": "Public read-only MCP server for ABG Media (1000print.ru): GEO service catalog, transparent RUB pricing, anonymized public benchmarks, and AI Radar check links.",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.sergeykrin9/abg-media",
+  "title": "ABG Media",
+  "description": "Read-only GEO service catalog, RUB pricing, public benchmarks, and AI Radar links for 1000print.ru.",
+  "repository": {
+    "url": "https://github.com/sergeykrin9/ai-search-robots",
+    "source": "github"
+  },
   "version": "1.0.0",
   "websiteUrl": "https://1000print.ru/agents/",
   "remotes": [
@@ -129,6 +133,8 @@ npm test
   ]
 }
 ```
+
+Для публикации под доменным namespace `ru.1000print/abg-media` (после добавления DNS TXT `v=MCPv1` на apex `1000print.ru` или файла `/.well-known/mcp-registry-auth`) замените `name` на `"ru.1000print/abg-media"`. Лимит поля `description` в официальном реестре — 100 символов.
 
 ### Подключение в `awesome-mcp-servers` / клиентском конфиге (`mcpServers`)
 

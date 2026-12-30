@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.sergeykrin9/abg-media",
+  "title": "ABG Media",
+  "description": "Read-only GEO service catalog, RUB pricing, public benchmarks, and AI Radar links for 1000print.ru.",
+  "repository": {
+    "url": "https://github.com/sergeykrin9/ai-search-robots",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "websiteUrl": "https://1000print.ru/agents/",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://1000print.ru/api/mcp"
+    }
+  ]
+}
