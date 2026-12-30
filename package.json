@@ -1,12 +1,23 @@
 {
   "name": "ai-search-robots",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "private": true,
-  "description": "Offline robots.txt checker for ChatGPT search, Perplexity, Google and Yandex",
+  "description": "Zero-dep toolkit for AI search readiness: robots.txt rules, <title>/H1+200/JSON-LD/llms.txt checker, and Nginx/Caddy AI crawler access.log parser",
   "main": "docs/robots.js",
-  "bin": {"ai-search-robots": "bin/check.cjs"},
-  "scripts": {"test": "node --test", "check": "node bin/check.cjs"},
-  "engines": {"node": ">=22"},
+  "bin": {
+    "ai-search-robots": "bin/check.cjs",
+    "ai-snippet-check": "bin/check-snippet.cjs",
+    "ai-log-parser": "bin/parse-ai-logs.cjs"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node bin/check.cjs",
+    "check:snippet": "node bin/check-snippet.cjs",
+    "parse:logs": "node bin/parse-ai-logs.cjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
   "license": "MIT",
   "repository": "github:sergeykrin9/ai-search-robots"
 }
